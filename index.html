@@ -553,6 +553,12 @@ What got me interested: [one real moment, object or video that made you think of
 
 I am [your class, course or job]. Before this project I have tried: [skills you really have, e.g. basic Arduino, Tinkercad, soldering]. What I most want to learn at Fab Academy is how to design and make a complete machine myself: its body, its electronics and its code.
 
+## What I learned at the Fab Lab before
+
+Before this application I worked at the Fab Lab on: [list real earlier activities, for example a 3D print, a laser cut, a Tinkercad circuit]. What I learned from them: [two or three real sentences]. My earlier documentation: [paste the links, or write "none yet"]
+
+[[photo: Something you made earlier at the Fab Lab]]
+
 ## Where the project stands
 
 I am at the **concept and planning stage**. The dimensions, parts and tests on this site are my plan, and I will update them with photos and results as I build.
@@ -745,7 +751,7 @@ The same idea could help with inspecting narrow spaces, teaching swarm robotics 
 <script type="text/markdown" id="tpl-design">
 # Design & Build Log
 
-I am building **one module first**. Below are my sketch, circuit simulation, code and 3D model, step by step.
+I am building **one module first**. This page shows my sketch, the circuit simulation, the code and the 3D model, step by step.
 
 ## 1. Sketch
 
@@ -760,39 +766,101 @@ I am building **one module first**. Below are my sketch, circuit simulation, cod
 
 ## 2. Circuit simulation in Tinkercad
 
-Open [Tinkercad](https://www.tinkercad.com/), then choose **Create → Circuit**. Tinkercad has no ESP32 or Hall sensor, so I simulate with an **Arduino Uno** and use a **push button** as the magnet sensor.
+This circuit is the **drive and docking part** of one SHAPESHIFT ball. Two motors make it roll, a servo works as the latch that locks onto another ball, a push button stands in for the magnet sensor, and an LED shows that the ball is "docked". In the real robot the sensor will be a Hall sensor. Tinkercad does not have one, so the button simulates it.
 
-**Parts:** Uno, breadboard, L293D motor driver, 2 DC motors, micro servo, push button, LED, 220 Ω resistor, 6 V battery pack.
+**Parts:** Arduino Uno, breadboard, L293D motor driver, 2 DC motors, micro servo, push button, LED, 220 Ω resistor, battery pack (4 × AA).
 
-### Step 1: Place the parts
+**How I name holes:** "10g" means column 10, row g. Rows f to j are the top half of the breadboard and rows a to e are the bottom half. The **−** rail is the upper line of the bottom rail and the **+** rail is the lower line.
 
-[[photo: All parts placed, not yet wired]]
+### Stage 1: Place the parts
 
-### Step 2: Wire the motor driver and motors
+I placed every part on the workspace first and wired nothing yet.
 
-| L293D pin | Connect to |
+[[photo: Stage 1 – all parts placed, nothing wired yet]]
+
+### Stage 2: Place the chip and set up the rails
+
+The L293D sits across the centre gap in columns 10 to 17. The dot on the chip marks pin 1, at the bottom-left.
+
+| From | To |
 | :--- | :--- |
-| 1 (Enable 1), 2, 7 | D5, D2, D3 |
-| 3, 6 | Left motor |
-| 9 (Enable 2), 10, 15 | D6, D4, D7 |
-| 11, 14 | Right motor |
-| 16 | Arduino 5V |
-| 8 | Battery positive |
-| 4, 5, 12, 13 | Ground, shared by Arduino and battery |
+| Arduino **5V** | **+** rail |
+| Arduino **GND** | **−** rail |
+| Battery **black** wire | **−** rail |
 
-[[photo: Motor driver and motors wired]]
+[[photo: Stage 2 – chip placed across the centre gap]]
 
-### Step 3: Add the servo, button and LED
+[[photo: Stage 2 – rails wired and battery ground connected]]
 
-Servo signal to D9, with power to 5V and ground. Button between D8 and ground. LED from D13 through the resistor to ground.
+### Stage 3: Power and ground for the chip
 
-[[photo: Complete circuit]]
+| Chip pin | Hole | Connect to |
+| :--- | :--- | :--- |
+| 16 | 10g | Arduino 5V |
+| 8 | 17d | Battery **red** wire |
+| 4 | 13d | **−** rail |
+| 5 | 14d | **−** rail |
+| 12 | 14g | **−** rail |
+| 13 | 13g | **−** rail |
+
+[[photo: Stage 3 – chip power and ground wires]]
+
+### Stage 4: Left motor
+
+| Chip pin | Hole | Connect to |
+| :--- | :--- | :--- |
+| 1 | 10d | Arduino ~5 (speed) |
+| 2 | 11d | Arduino 2 (direction) |
+| 7 | 16d | Arduino ~3 (direction) |
+| 3 | 12d | Left motor wire |
+| 6 | 15d | Left motor, other wire |
+
+[[photo: Stage 4 – left motor wired, full view]]
+
+[[photo: Stage 4 – left motor wired, close-up of the chip]]
+
+### Stage 5: Right motor
+
+| Chip pin | Hole | Connect to |
+| :--- | :--- | :--- |
+| 9 | 17g | Arduino ~6 (speed) |
+| 10 | 16g | Arduino 4 (direction) |
+| 15 | 11g | Arduino 7 (direction) |
+| 11 | 15g | Right motor wire |
+| 14 | 12g | Right motor, other wire |
+
+[[photo: Stage 5 – right motor wired]]
+
+### Stage 6: Servo (the latch)
+
+| Servo wire | Connect to |
+| :--- | :--- |
+| Orange (signal) | Arduino ~9 |
+| Red | **+** rail |
+| Brown | **−** rail |
+
+[[photo: Stage 6 – servo wired]]
+
+### Stage 7: Button (the magnet sensor)
+
+One leg goes to Arduino pin 8 and the diagonally opposite leg goes to the **−** rail. The code uses the Arduino's internal pull-up, so no extra resistor is needed.
+
+[[photo: Stage 7 – button wired]]
+
+### Stage 8: LED
+
+| Part | Connection |
+| :--- | :--- |
+| LED anode (bent leg) | Resistor 220 Ω, then Arduino pin 13 |
+| LED cathode (straight leg) | **−** rail |
+
+[[photo: Stage 8 – finished circuit]]
 
 Simulation link: [paste your Tinkercad share link]
 
 ## 3. Code
 
-The ball rolls forward. When the button (magnet) is triggered, it stops, closes the latch and lights the LED. A second press releases it.
+The ball rolls forward. When the button (the magnet) is pressed, the ball stops, the servo closes the latch and the LED lights up. A second press releases it.
 
 ```cpp
 #include <Servo.h>
@@ -800,12 +868,13 @@ The ball rolls forward. When the button (magnet) is triggered, it stops, closes 
 const int EN1 = 5, IN1 = 2, IN2 = 3;   // left motor
 const int EN2 = 6, IN3 = 4, IN4 = 7;   // right motor
 const int BUTTON = 8, SERVO_PIN = 9, LED = 13;
+const int SPEED = 200;                 // 0-255
 
 Servo latch;
 bool docked = false;
 bool wasPressed = false;
 
-void drive(int speed) {                 // 0 = stop, up to 255
+void drive(int speed) {
   digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
   digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
   analogWrite(EN1, speed);
@@ -813,26 +882,57 @@ void drive(int speed) {                 // 0 = stop, up to 255
 }
 
 void setup() {
+  Serial.begin(9600);
   int outputs[] = {EN1, IN1, IN2, EN2, IN3, IN4, LED};
   for (int pin : outputs) pinMode(pin, OUTPUT);
-  pinMode(BUTTON, INPUT_PULLUP);        // pressed reads LOW
+  pinMode(BUTTON, INPUT_PULLUP);       // pressed reads LOW
   latch.attach(SERVO_PIN);
-  latch.write(0);                       // latch open
+  latch.write(0);                      // latch open
+
+  // Self-test: each part should react once at startup
+  Serial.println("Test 1: LED");
+  digitalWrite(LED, HIGH); delay(500); digitalWrite(LED, LOW);
+  Serial.println("Test 2: servo");
+  latch.write(90); delay(700); latch.write(0); delay(700);
+  Serial.println("Test 3: motors");
+  drive(SPEED); delay(1500); drive(0);
+  Serial.println("Ready. Press the button.");
 }
 
 void loop() {
   bool pressed = digitalRead(BUTTON) == LOW;
-  if (pressed && !wasPressed) docked = !docked;
+  if (pressed && !wasPressed) {
+    docked = !docked;
+    Serial.println(docked ? "DOCKED: stop, latch closed" : "RELEASED: rolling");
+  }
   wasPressed = pressed;
 
-  drive(docked ? 0 : 150);
+  drive(docked ? 0 : SPEED);
   latch.write(docked ? 90 : 0);
   digitalWrite(LED, docked);
-  delay(50);                            // simple debounce
+  delay(50);                           // simple debounce
 }
 ```
 
-[[photo: Simulation running with the latch closed]]
+### How the code works
+
+- **Speed and direction:** each motor has one speed pin (PWM) and two direction pins. `analogWrite` sets the speed.
+- **Button:** `INPUT_PULLUP` makes the pin read HIGH normally and LOW when pressed. I only react when the state changes from not pressed to pressed, so one press toggles `docked` once.
+- **Latch:** the servo goes to 90° when docked and back to 0° when released.
+- **Self-test:** at start-up the LED blinks, the servo swings and the motors run, so I can see straight away which part is not wired correctly.
+
+### Test results
+
+| What I saw | What it means |
+| :--- | :--- |
+| LED blinks once | LED wiring is correct |
+| Servo swings and returns | Servo wiring is correct |
+| Both motors spin for 1.5 s | Motor driver and motor wiring are correct |
+| Button press prints "DOCKED" | Button wiring is correct |
+
+[[photo: Simulation running with motors turning]]
+
+[[photo: Docked state – motors stopped, servo turned, LED on]]
 
 [[video: Screen recording of the Tinkercad simulation working]]
 
@@ -864,17 +964,32 @@ Add the 114 mm chassis, motors, wheels and battery. Check the fit with **Section
 
 [[video: Screen recording turning the finished 3D model]]
 
-Design link: [paste your Fusion 360 share link]
+## 5. Design files
 
-## 5. Problems I faced
+| File | Link or format |
+| :--- | :--- |
+| Tinkercad simulation | [paste your Tinkercad share link] |
+| Fusion 360 design | [paste your Fusion 360 share link] |
+| 3D model file | [file format your instructor asked for, and where it is saved] |
 
-[write 2 or 3 things that really went wrong and how you fixed them, or what is still not working]
+## 6. Problems I faced
 
-## 6. Resources I used
+These really happened while I built the circuit. I fixed each one by checking the wiring against the pin table. [change this to your own words]
 
-- [paste the tutorial videos and pages you actually watched or read]
+- **Wrong library:** my first code used the ESP32 servo library, which the Arduino Uno in Tinkercad does not have. The error said the file was not found. I switched to the standard `Servo.h`.
+- **Signals on the wrong pins:** I first connected three motor signal wires to analog pins (A2, A3, A5) instead of digital pins 2, 3 and 5. The motors could not be controlled until I moved them to the digital pins.
+- **LED did not light:** the wire from pin 13 was one column away from the resistor, so they were not connected. Moving it by one hole fixed it.
+- **Missing ground:** the Arduino GND was not yet joined to the ground rail, so the chip could not read the signals.
 
-## 7. What comes next
+## 7. Resources I used
+
+- [Tinkercad Circuits](https://www.tinkercad.com/)
+- [L293D datasheet (Texas Instruments)](https://www.ti.com/lit/ds/symlink/l293d.pdf), for the pin numbers
+- [Arduino Servo library reference](https://www.arduino.cc/reference/en/libraries/servo/)
+- [Arduino analogWrite reference](https://www.arduino.cc/reference/en/language/functions/analog-io/analogwrite/)
+- [paste the Fusion 360 tutorials and any other pages you actually used]
+
+## 8. What comes next
 
 Print one port pair and test it, then design my own controller board during Fab Academy.
 
@@ -955,7 +1070,7 @@ Print one port pair and test it, then design my own controller board during Fab 
       pages: Object.fromEntries(['index','proposal','applications','design'].map(k => [k, document.getElementById('tpl-' + k).textContent]))
     };
 
-    const CONTENT_VERSION = 3;
+    const CONTENT_VERSION = 4;
     DEFAULT_DATA.contentVersion = CONTENT_VERSION;
 
     const STORAGE_KEY = 'fab_academy_mkdocs_studio_v1';
@@ -1004,8 +1119,15 @@ Print one port pair and test it, then design my own controller board during Fab 
       const next = JSON.parse(JSON.stringify(DEFAULT_DATA));
       next.meta = { ...next.meta, ...(old.meta || {}) };
       next.images = old.images || {};
-      const keep = old.contentVersion === 2 ? ['index', 'proposal', 'applications'] : [];
+      const keep = (old.contentVersion === 2 || old.contentVersion === 3) ? ['index', 'proposal', 'applications'] : [];
       keep.forEach(k => { if (old.pages && old.pages[k]) next.pages[k] = old.pages[k]; });
+      // Add the new "previous learning" section to a kept Home page
+      if (keep.includes('index') && !/What I learned at the Fab Lab before/.test(next.pages.index)) {
+        const sec = (DEFAULT_DATA.pages.index.match(/## What I learned at the Fab Lab before[\s\S]*?(?=\n## )/) || [''])[0];
+        if (sec) next.pages.index = next.pages.index.includes('\n## Where the project stands')
+          ? next.pages.index.replace('\n## Where the project stands', '\n' + sec + '\n\n## Where the project stands')
+          : next.pages.index + '\n\n' + sec + '\n';
+      }
       Object.entries(old.pages || {}).filter(([k]) => !keep.includes(k)).forEach(([k, md]) => {
         const photos = String(md).match(/!\[[^\]]*\]\(media:\/\/img_\w+\)/g);
         if (photos && k in next.pages) next.pages[k] += '\n## Photos\n\n' + photos.join('\n\n') + '\n';
@@ -1769,6 +1891,7 @@ Print one port pair and test it, then design my own controller board during Fab 
           videoBlobs.set(id, blob);
         }
       }
+      if (obj.contentVersion !== CONTENT_VERSION) appState = upgradeState({ ...obj, images: appState.images, stepSlots: appState.stepSlots, meta: appState.meta, pages: obj.pages, contentVersion: obj.contentVersion }, null);
       saveState();
       syncInputsFromState();
       renderMediaStrip();
